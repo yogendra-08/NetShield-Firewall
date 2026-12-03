@@ -1,0 +1,61 @@
+<Window x:Class="NetShield.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:NetShield.ViewModels"
+        xmlns:v="clr-namespace:NetShield.Views"
+        Title="NetShield — Personal Firewall" Width="1280" Height="820" MinWidth="1000" MinHeight="640"
+        Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}"
+        FontFamily="Segoe UI" FontSize="13" WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LiveTrafficViewModel}"><v:LiveTrafficView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ConnectionsViewModel}"><v:ConnectionsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:FirewallRulesViewModel}"><v:FirewallRulesView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BlockedListViewModel}"><v:BlockedListView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:LogsViewModel}"><v:LogsView/></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView/></DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Border Background="{StaticResource SidebarBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,20">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,26">
+                    <Path Data="{StaticResource ShieldGeometry}" Fill="{StaticResource PurpleBrush}" Stretch="Uniform" Width="24" Height="26" Margin="0,0,10,0"/>
+                    <TextBlock Text="NetShield" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="Windows Defender Firewall front-end" Style="{StaticResource Muted}" FontSize="11" Margin="8,0"/>
+                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                         Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" FontSize="16" Width="26" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding Title}" FontSize="14" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <DockPanel Grid.Column="1">
+            <Border DockPanel.Dock="Top" Background="#2A2412" BorderBrush="{StaticResource AmberBrush}" BorderThickness="0,0,0,1" Padding="20,10"
+                    Visibility="{Binding ShowElevationBanner, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Restart as administrator" Command="{Binding RestartAsAdminCommand}" Margin="16,0,0,0"/>
+                    <TextBlock Foreground="{StaticResource AmberBrush}" TextWrapping="Wrap" VerticalAlignment="Center"
+                               Text="Running without administrator rights. Monitoring works, but creating or changing firewall rules requires elevation."/>
+                </DockPanel>
+            </Border>
+            <ContentControl Content="{Binding Navigation.CurrentViewModel}"/>
+        </DockPanel>
+    </Grid>
+</Window>

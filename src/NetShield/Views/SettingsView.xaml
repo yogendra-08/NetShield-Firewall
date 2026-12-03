@@ -1,0 +1,33 @@
+<UserControl x:Class="NetShield.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,28" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="Settings" Style="{StaticResource PageTitle}" Margin="0,0,0,20"/>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Permissions" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding PrivilegeText}" Style="{StaticResource Muted}" Margin="0,6,0,12"/>
+                    <Button Content="Restart as administrator" Command="{Binding RestartAsAdminCommand}" HorizontalAlignment="Left" Style="{StaticResource PrimaryButton}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="Windows Defender Firewall" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding FirewallSummary}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                    <TextBlock Text="NetShield only reads firewall status. It never turns the firewall on or off." Style="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="About" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock Text="{Binding Version, StringFormat='NetShield version {0}'}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
+                    <TextBlock Text="{Binding DatabasePath, StringFormat='Event log database: {0}'}" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
