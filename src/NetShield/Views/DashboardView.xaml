@@ -1,0 +1,128 @@
+<UserControl x:Class="NetShield.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:NetShield.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24,28,28">
+
+            <!-- Header -->
+            <Grid Margin="0,0,0,22">
+                <StackPanel Orientation="Horizontal">
+                    <Path Data="{StaticResource ShieldGeometry}" Fill="{StaticResource PurpleBrush}" Stretch="Uniform" Width="30" Height="34" Margin="0,0,14,0"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Network Security Dashboard" Style="{StaticResource PageTitle}"/>
+                        <TextBlock Text="Monitor traffic, inspect connections and manage Windows Defender Firewall rules." Style="{StaticResource Muted}"/>
+                    </StackPanel>
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{StaticResource CardBrush}"
+                        BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="16" Padding="14,7"
+                        ToolTip="{Binding FirewallStatusDetail}">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="9" Height="9" Margin="0,0,8,0" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{StaticResource MutedBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FirewallLevel}" Value="Good"><Setter Property="Fill" Value="{StaticResource GreenBrush}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding FirewallLevel}" Value="Warning"><Setter Property="Fill" Value="{StaticResource AmberBrush}"/></DataTrigger>
+                                        <DataTrigger Binding="{Binding FirewallLevel}" Value="Bad"><Setter Property="Fill" Value="{StaticResource RedBrush}"/></DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="Firewall: " Foreground="{StaticResource MutedBrush}"/>
+                        <TextBlock Text="{Binding FirewallStatusText}" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Stat cards -->
+            <UniformGrid Columns="4" Margin="-6,0,-6,12">
+                <c:StatCard Margin="6" Title="Total network traffic" Value="{Binding Traffic.TotalTrafficText}" Note="Sent + received since adapters started" Accent="{StaticResource CyanBrush}"/>
+                <c:StatCard Margin="6" Title="Active connections" Value="{Binding ActiveConnectionsText}" Note="Established TCP connections" Accent="{StaticResource GreenBrush}"/>
+                <c:StatCard Margin="6" Title="Blocked attempts" Value="{Binding BlockedAttemptsText}" Note="{Binding BlockedAttemptsNote}" Accent="{StaticResource RedBrush}"/>
+                <c:StatCard Margin="6" Title="Active firewall rules" Value="{Binding ActiveRulesText}" Note="Enabled NetShield rules" Accent="{StaticResource PurpleBrush}"/>
+            </UniformGrid>
+
+            <!-- Traffic + protocols -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="● Download" Foreground="{StaticResource CyanBrush}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Traffic.DownloadSpeedText}" FontSize="18" FontWeight="SemiBold"/>
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Text="● Upload" Foreground="{StaticResource PurpleBrush}" FontSize="12"/>
+                                    <TextBlock Text="{Binding Traffic.UploadSpeedText}" FontSize="18" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Text="Live network traffic" Style="{StaticResource SectionTitle}" VerticalAlignment="Top"/>
+                        </DockPanel>
+                        <c:TrafficGraph Height="190" DownloadBrush="{StaticResource CyanBrush}" UploadBrush="{StaticResource PurpleBrush}"
+                                        DownloadSeries="{Binding Traffic.DownloadSeries}" UploadSeries="{Binding Traffic.UploadSeries}"/>
+                        <TextBlock Text="Last 2 minutes · all active adapters, excluding loopback" Style="{StaticResource Muted}" FontSize="11" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Traffic by protocol" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <ItemsControl ItemsSource="{Binding Traffic.ProtocolShares}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <DockPanel Margin="0,0,0,5">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding PercentText}" Foreground="{StaticResource MutedBrush}"/>
+                                            <TextBlock Text="{Binding Name}"/>
+                                        </DockPanel>
+                                        <ProgressBar Style="{StaticResource ProtocolBar}" Value="{Binding Percent, Mode=OneWay}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding Traffic.ProtocolNote}" Style="{StaticResource Muted}" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Connections + quick actions -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Card}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="Recent connections" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                        <DataGrid ItemsSource="{Binding RecentConnections}" Height="300">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="1.2*"/>
+                                <DataGridTextColumn Header="Remote IP" Binding="{Binding RemoteAddress}" Width="1.4*"/>
+                                <DataGridTextColumn Header="Ports" Binding="{Binding PortsDisplay}" Width="*"/>
+                                <DataGridTextColumn Header="Proto" Binding="{Binding Protocol}" Width="0.6*"/>
+                                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="*"/>
+                                <DataGridTextColumn Header="Firewall" Binding="{Binding FirewallStatus}" Width="1.4*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="Quick actions" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                        <Button Content="Add firewall rule" Command="{Binding AddRuleCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,8"/>
+                        <Button Content="Block IP address" Command="{Binding BlockIpCommand}" Margin="0,0,0,8"/>
+                        <Button Content="Block port" Command="{Binding BlockPortCommand}" Margin="0,0,0,8"/>
+                        <Button Content="View logs" Command="{Binding ViewLogsCommand}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
